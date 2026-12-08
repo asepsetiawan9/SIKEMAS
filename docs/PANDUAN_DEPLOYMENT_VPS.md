@@ -8,18 +8,20 @@ Panduan ini berisi instruksi menyeluruh untuk menginstal, mengonfigurasi, dan me
 
 ---
 
-## 🖥️ 1. Informasi Deployment Live Server VPS Production
+## 🖥️ 1. Informasi Deployment Live Server VPS Production (Aktif)
+
+> **Catatan Migrasi**: Server produksi aktif SIMPEL KAN telah dipindahkan ke **`31.97.187.71`** (`simpelkan.wiradashboard-ep.online`). Protokol isolasi lengkap tersedia di [PANDUAN_ISOLASI_VPS_SIMPELKAN_31.97.187.71.md](../PANDUAN_ISOLASI_VPS_SIMPELKAN_31.97.187.71.md). *(Server lama `36.64.200.242:2020` / `sikemas.initd.web.id` berstatus arsip/legacy).*
 
 | Parameter | Konfigurasi Live Server | Keterangan |
 |---|---|---|
-| **Host IP / Gateway** | `36.64.200.242:2020` | Server Multi-Tenant Host `initd` |
-| **User SSH & Sudo** | `server-initd` | Sudo privileges aktif |
-| **Target URL Utama** | `https://sikemas.initd.web.id` | Single-Domain Monolith (Inertia React + Laravel) |
-| **Path Aplikasi** | `/var/www/sikemas` | Owner `server-initd:www-data` |
-| **PHP Runtime** | PHP 8.5.4 (CLI & FPM) | Socket `/run/php/php-fpm.sock` |
-| **Database Engine** | MySQL 8.0 | DB: `sikemas` \| User: `sikemas_user` |
-| **SSL / TLS** | Let's Encrypt Wildcard/Dedicated | Otomatis via Certbot (Auto-renew) |
-| **Backup Otomatis** | Daily 02:00 WIB via Scheduler | Crontab: `* * * * * cd /var/www/sikemas && php artisan schedule:run` |
+| **Host IP / Gateway** | `31.97.187.71` | Server Multi-Tenant Host `srv1995969` (Ubuntu 26.04.1 LTS) |
+| **User SSH** | `root` | Akses SSH standar port 22 |
+| **Target URL Utama** | `https://simpelkan.wiradashboard-ep.online` | Single-Domain Monolith (Inertia React + Laravel) |
+| **Path Aplikasi** | `/var/www/apps/simpelkan` | Owner `www-data:www-data` |
+| **PHP Runtime** | PHP 8.5 (CLI & FPM) | Socket `unix:/run/php/php8.5-fpm.sock` |
+| **Database Engine** | SQLite (Terisolasi) | `/var/www/apps/simpelkan/database/database.sqlite` |
+| **Nginx Vhost** | `/etc/nginx/sites-available/simpelkan.conf` | Terpisah dari `wiradashboard-ep.conf` & `indra-arica.conf` |
+| **SSL / TLS** | Let's Encrypt (`certbot`) | `--cert-name simpelkan.wiradashboard-ep.online` |
 
 ---
 

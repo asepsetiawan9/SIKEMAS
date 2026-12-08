@@ -469,6 +469,14 @@ Format: Atomic Logging `[Timestamp] - [Fase] - [Apa | Kenapa | Dampak]`
 - **Status**: Deployment ke VPS Baru COMPLETED ✅. Zero Downtime. Zero Conflict.
 - **Blockers**: Tidak ada.
 
+### [2026-12-08 20:00] - 🛠️ AUDIT CRUD, VISIBILITAS DATA, LAPORAN V2 & DEPLOYMENT KE VPS `31.97.187.71`
+- **Apa**:
+  1. Memperbaiki checklist dokumen pada `Belanja.php` & `Belanja/Detail.jsx`, exception handling hapus pada `ProgramController.php`, counter `belanja_count`/`total_nominal` pada `ProgramService.php`, dan permission guard UI pada `Belanja/Index.jsx` & `Program/Index.jsx` (`commit f807b9f`).
+  2. Memperbaiki visibilitas data baru lintas tahun anggaran pada `ProgramService.php`, `ProgramController.php`, `BelanjaController.php`, serta pencarian `penerima` & `nomor_bukti_manual` pada `BelanjaRepository.php` (`commit 9b1ec9a`).
+  3. Mengintegrasikan data Belanja & Hierarki RAP (V2) ke halaman `/laporan`, export PDF (`laporan_keuangan.blade.php`), dan export Excel (`LaporanKeuanganExport.php`) (`commit cf6fc3c`).
+  4. Menjalankan `php artisan test` (94 passed, 619 assertions) dan `npm run build` lokal, lalu deploy ke VPS `31.97.187.71` (`/var/www/apps/simpelkan`) dan memperbarui catatan IP VPS aktif pada `docs/PANDUAN_DEPLOYMENT_VPS.md` & `PANDUAN_ISOLASI_VPS_MULTI_APP.md`.
+- **Status**: COMPLETED ✅. Live di `https://simpelkan.wiradashboard-ep.online`.
+
 
 
 

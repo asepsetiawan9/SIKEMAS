@@ -1,6 +1,10 @@
-# 🛡️ PANDUAN LENGKAP & PROTOKOL ISOLASI VPS MULTI-SISTEM
-### Server: `36.64.200.242:2020` (Hostname: `initd` | User: `server-initd`)
+# 🛡️ PANDUAN LENGKAP & PROTOKOL ISOLASI VPS MULTI-SISTEM (LEGACY / ARSIP)
+### Server Lama: `36.64.200.242:2020` (Hostname: `initd` | User: `server-initd`)
 ### Dokumen Resmi: Audit VPS Live per 27 September 2026
+
+> [!WARNING]
+> **DOKUMEN INI UNTUK SERVER LAMA (`36.64.200.242:2020`).**
+> Server produksi aktif **SIMPEL KAN** saat ini berada di **`31.97.187.71`** (`https://simpelkan.wiradashboard-ep.online`, path `/var/www/apps/simpelkan`). Untuk deployment aktif, wajib gunakan [PANDUAN_ISOLASI_VPS_SIMPELKAN_31.97.187.71.md](./PANDUAN_ISOLASI_VPS_SIMPELKAN_31.97.187.71.md).
 
 ---
 

@@ -340,15 +340,15 @@
                 Mengetahui,<br>
                 <strong>Camat Caringin</strong>
                 <div class="signature-space"></div>
-                <strong><u>{{ $settings['nama_camat'] ?? 'Drs. H. Asep Mulyana, M.Si.' }}</u></strong><br>
-                NIP. {{ $settings['nip_camat'] ?? '197001011998011001' }}
+                <strong><u>{{ $settings['nama_camat'] ?? 'UJANG KUSWARA, S.Tr., M.Si.' }}</u></strong><br>
+                NIP. {{ $settings['nip_camat'] ?? '198210192006041006' }}
             </td>
             <td>
                 Caringin, {{ now()->translatedFormat('d F Y') }}<br>
-                <strong>Sekretaris Kecamatan Caringin</strong>
+                <strong>Bendahara Pengeluaran</strong>
                 <div class="signature-space"></div>
-                <strong><u>{{ $settings['nama_sekmat'] ?? 'Sekretaris Kecamatan' }}</u></strong><br>
-                NIP. {{ $settings['nip_sekmat'] ?? '197501012000011001' }}
+                <strong><u>{{ $settings['nama_bendahara'] ?? 'Sahidin' }}</u></strong><br>
+                NIP. {{ $settings['nip_bendahara'] ?? '196910102014111001' }}
             </td>
         </tr>
     </table>

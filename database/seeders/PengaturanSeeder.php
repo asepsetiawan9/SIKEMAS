@@ -37,8 +37,23 @@ class PengaturanSeeder extends Seeder
             ],
             [
                 'key' => 'nama_camat',
-                'value' => 'Drs. H. Asep Mulyana, M.Si.',
+                'value' => 'UJANG KUSWARA, S.Tr., M.Si.',
                 'keterangan' => 'Nama Lengkap dan Gelar Camat Caringin',
+            ],
+            [
+                'key' => 'nip_camat',
+                'value' => '198210192006041006',
+                'keterangan' => 'NIP Camat Caringin',
+            ],
+            [
+                'key' => 'nama_bendahara',
+                'value' => 'Sahidin',
+                'keterangan' => 'Nama Lengkap Bendahara Pengeluaran',
+            ],
+            [
+                'key' => 'nip_bendahara',
+                'value' => '196910102014111001',
+                'keterangan' => 'NIP Bendahara Pengeluaran',
             ],
             [
                 'key' => 'alamat_kantor',

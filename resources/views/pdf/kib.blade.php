@@ -197,8 +197,8 @@
                 Mengetahui,<br>
                 <strong>Camat Caringin</strong>
                 <div class="signature-space"></div>
-                <strong><u>{{ $settings['nama_camat'] ?? 'Drs. H. Asep Mulyana, M.Si.' }}</u></strong><br>
-                NIP. {{ $settings['nip_camat'] ?? '197508121998031002' }}
+                <strong><u>{{ $settings['nama_camat'] ?? 'UJANG KUSWARA, S.Tr., M.Si.' }}</u></strong><br>
+                NIP. {{ $settings['nip_camat'] ?? '198210192006041006' }}
             </td>
             <td>
                 Caringin, {{ now()->isoFormat('D MMMM Y') }}<br>

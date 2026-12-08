@@ -477,6 +477,14 @@ Format: Atomic Logging `[Timestamp] - [Fase] - [Apa | Kenapa | Dampak]`
   4. Menjalankan `php artisan test` (94 passed, 619 assertions) dan `npm run build` lokal, lalu deploy ke VPS `31.97.187.71` (`/var/www/apps/simpelkan`) dan memperbarui catatan IP VPS aktif pada `docs/PANDUAN_DEPLOYMENT_VPS.md` & `PANDUAN_ISOLASI_VPS_MULTI_APP.md`.
 - **Status**: COMPLETED ✅. Live di `https://simpelkan.wiradashboard-ep.online`.
 
+### [2026-12-09 05:45] - ✍️ PEMBARUAN DATA PEJABAT (CAMAT & BENDAHARA PENGELUARAN)
+- **Apa**:
+  1. Memperbarui data Camat menjadi `UJANG KUSWARA, S.Tr., M.Si.` (NIP `198210192006041006`) dan mengganti penandatangan Sekmat menjadi **Bendahara Pengeluaran** `Sahidin` (NIP `196910102014111001`) pada `PengaturanSeeder.php`, `UserSeeder.php`, `AsetService.php`, `laporan_keuangan.blade.php`, `kib.blade.php`, dan `rekap_aset.blade.php`.
+  2. Verifikasi `php artisan test`: 94 passed (619 assertions).
+- **Kenapa**: Menyesuaikan data pejabat penandatangan laporan & seeder sesuai instruksi Mr Zeps.
+- **Dampaknya**: Template PDF laporan keuangan/aset dan seeder lokal sudah terbarui; sinkronisasi ke database live VPS (`31.97.187.71`) siap dilakukan jika diinstruksikan.
+- **Status**: COMPLETED ✅ (Lokal). Pending deploy ke VPS jika diminta.
+
 
 
 

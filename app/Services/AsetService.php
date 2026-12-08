@@ -155,7 +155,8 @@ class AsetService
             'kabupaten' => Pengaturan::getValue('kabupaten', 'Kabupaten Garut'),
             'provinsi' => Pengaturan::getValue('provinsi', 'Jawa Barat'),
             'alamat_kantor' => Pengaturan::getValue('alamat_kantor', 'Jl. Raya Caringin, Garut, Jawa Barat'),
-            'nama_camat' => Pengaturan::getValue('nama_camat', 'Drs. H. Asep Mulyana, M.Si.'),
+            'nama_camat' => Pengaturan::getValue('nama_camat', 'UJANG KUSWARA, S.Tr., M.Si.'),
+            'nip_camat' => Pengaturan::getValue('nip_camat', '198210192006041006'),
             'tahun_anggaran_aktif' => Pengaturan::getValue('tahun_anggaran_aktif', (string) date('Y')),
         ];
 

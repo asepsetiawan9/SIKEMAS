@@ -95,9 +95,9 @@ class BelanjaController extends Controller
         return Inertia::render('Belanja/Detail', [
             'belanja' => $belanja,
             'checklist' => $belanja->dokumen_checklist,
-            'canEdit' => $belanja->isEditable() && request()->user()->can('belanja.edit'),
-            'canDelete' => $belanja->isEditable() && request()->user()->can('belanja.delete'),
-            'canUpload' => ! $belanja->isDokumenLocked() && request()->user()->can('dokumen.upload'),
+            'canEdit' => request()->user()->can('update', $belanja),
+            'canDelete' => request()->user()->can('delete', $belanja),
+            'canUpload' => request()->user()->can('uploadDokumen', $belanja),
             'canAjukan' => request()->user()->can('ajukan', $belanja),
             'jenisDokumenOptions' => JenisDokumen::cases(),
         ]);

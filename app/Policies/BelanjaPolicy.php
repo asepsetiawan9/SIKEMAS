@@ -37,7 +37,7 @@ class BelanjaPolicy
 
     public function delete(User $user, Belanja $belanja): bool
     {
-        if (! $belanja->isEditable()) {
+        if ($belanja->status_verifikasi !== StatusVerifikasi::DRAFT) {
             return false;
         }
 

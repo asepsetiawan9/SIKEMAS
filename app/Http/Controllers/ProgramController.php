@@ -77,7 +77,7 @@ class ProgramController extends Controller
         try {
             $this->programService->deleteProgram($id);
             return redirect()->back()->with('success', 'Program berhasil dihapus.');
-        } catch (DomainException $e) {
+        } catch (\RuntimeException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
@@ -107,7 +107,7 @@ class ProgramController extends Controller
         try {
             $this->programService->deleteKegiatan($id);
             return redirect()->back()->with('success', 'Kegiatan berhasil dihapus.');
-        } catch (DomainException $e) {
+        } catch (\RuntimeException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
@@ -137,7 +137,7 @@ class ProgramController extends Controller
         try {
             $this->programService->deleteSubKegiatan($id);
             return redirect()->back()->with('success', 'Sub Kegiatan berhasil dihapus.');
-        } catch (DomainException $e) {
+        } catch (\RuntimeException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
     }

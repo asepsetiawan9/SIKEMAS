@@ -151,6 +151,9 @@ class BelanjaCrudWorkflowTest extends TestCase
 
         $belanja->refresh();
         $this->assertSame(StatusDokumen::LENGKAP, $belanja->status_dokumen);
+        $this->assertTrue($belanja->dokumen_checklist['nota']['uploaded']);
+        $this->assertSame('Nota', $belanja->dokumen_checklist['nota']['label']);
+        $this->assertSame(1, $belanja->dokumen_checklist['nota']['count']);
 
         // 3. Delete Dokumen
         $deleteDocResponse = $this->actingAs($this->operator)->delete(route('dokumen-bukti.destroy', $dokumen->id));

@@ -143,4 +143,25 @@ class ProgramHierarchyCrudTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertDatabaseMissing('sub_kegiatan', ['id' => $sub->id]);
     }
+
+    public function test_deleting_program_with_belanja_returns_error_flash_instead_of_500(): void
+    {
+        $program = Program::whereHas('subKegiatan.belanja')->firstOrFail();
+
+        $response = $this->actingAs($this->operator)->delete(route('program.destroy', $program->id));
+        $response->assertRedirect();
+        $response->assertSessionHas('error');
+        $this->assertDatabaseHas('program', ['id' => $program->id]);
+    }
+
+    public function test_hierarchy_tree_includes_belanja_count_and_total_nominal(): void
+    {
+        $response = $this->actingAs($this->operator)->get(route('program.index'));
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->component('Program/Index')
+            ->has('tree.0.kegiatan_rap.0.sub_kegiatan.0.belanja_count')
+            ->has('tree.0.kegiatan_rap.0.sub_kegiatan.0.total_nominal')
+        );
+    }
 }

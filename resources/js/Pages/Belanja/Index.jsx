@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import StatusBadge from '@/Components/StatusBadge';
 import DangerButton from '@/Components/DangerButton';
@@ -29,6 +29,11 @@ export default function BelanjaIndex({
     statusDokumenOptions = [],
     statusVerifikasiOptions = [],
 }) {
+    const { auth } = usePage().props;
+    const permissions = auth?.user?.permissions || auth?.permissions || [];
+    const canCreate = permissions.includes('belanja.create');
+    const canEdit = permissions.includes('belanja.edit');
+    const canDelete = permissions.includes('belanja.delete');
     const [search, setSearch] = useState(filters.search || '');
     const [selectedProgram, setSelectedProgram] = useState(filters.program_id || '');
     const [selectedKegiatan, setSelectedKegiatan] = useState(filters.kegiatan_rap_id || '');
@@ -135,13 +140,15 @@ export default function BelanjaIndex({
                             Filter & Cari
                         </button>
 
-                        <Link
-                            href="/belanja/create"
-                            className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Catat Belanja Baru
-                        </Link>
+                        {canCreate && (
+                            <Link
+                                href="/belanja/create"
+                                className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm"
+                            >
+                                <Plus className="w-4 h-4" />
+                                Catat Belanja Baru
+                            </Link>
+                        )}
                     </div>
                 </div>
 
@@ -409,10 +416,10 @@ export default function BelanjaIndex({
                                                         Bukti
                                                     </Link>
 
-                                                    {item.status_verifikasi === 'draft' ||
-                                                    item.status_verifikasi === 'dikembalikan_sekmat' ||
-                                                    item.status_verifikasi === 'dikembalikan_camat' ? (
-                                                        <>
+                                                    {canEdit &&
+                                                        (item.status_verifikasi === 'draft' ||
+                                                            item.status_verifikasi === 'dikembalikan_sekmat' ||
+                                                            item.status_verifikasi === 'dikembalikan_camat') && (
                                                             <Link
                                                                 href={`/belanja/${item.id}/edit`}
                                                                 className="text-neutral-400 hover:text-neutral-700 p-1"
@@ -420,15 +427,16 @@ export default function BelanjaIndex({
                                                             >
                                                                 <Edit3 className="w-4 h-4" />
                                                             </Link>
-                                                            <button
-                                                                onClick={() => setDeleteModalItem(item)}
-                                                                className="text-neutral-400 hover:text-rose-600 p-1"
-                                                                title="Hapus Belanja"
-                                                            >
-                                                                <Trash2 className="w-4 h-4" />
-                                                            </button>
-                                                        </>
-                                                    ) : null}
+                                                        )}
+                                                    {canDelete && item.status_verifikasi === 'draft' && (
+                                                        <button
+                                                            onClick={() => setDeleteModalItem(item)}
+                                                            className="text-neutral-400 hover:text-rose-600 p-1"
+                                                            title="Hapus Belanja"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>

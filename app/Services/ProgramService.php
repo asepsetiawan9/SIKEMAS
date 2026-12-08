@@ -45,7 +45,10 @@ class ProgramService
         $tahun = $tahun ?: (int) date('Y');
         $programs = Program::with([
             'kegiatanRap' => fn ($q) => $q->orderBy('kode'),
-            'kegiatanRap.subKegiatan' => fn ($q) => $q->orderBy('kode'),
+            'kegiatanRap.subKegiatan' => fn ($q) => $q
+                ->withCount('belanja')
+                ->withSum('belanja', 'total_nilai')
+                ->orderBy('kode'),
         ])
             ->where('tahun_anggaran', $tahun)
             ->orderBy('kode')
@@ -59,6 +62,8 @@ class ProgramService
                     'kode' => $s->kode,
                     'nama' => $s->nama,
                     'keterangan' => $s->keterangan ?? $s->deskripsi,
+                    'belanja_count' => (int) ($s->belanja_count ?? 0),
+                    'total_nominal' => (float) ($s->belanja_sum_total_nilai ?? 0),
                 ])->values()->all();
 
                 return [

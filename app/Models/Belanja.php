@@ -156,21 +156,25 @@ class Belanja extends Model
     }
 
     /**
-     * Ringkasan checklist dokumen per jenis standar.
+     * Ringkasan checklist dokumen per jenis dokumen.
      *
-     * @return array<string, bool>
+     * @return array<string, array{label: string, uploaded: bool, count: int}>
      */
     public function getDokumenChecklistAttribute(): array
     {
-        $existing = $this->dokumenBukti()
+        $counts = $this->dokumenBukti()
             ->get()
-            ->map(fn ($d) => $d->jenis_dokumen instanceof \BackedEnum ? $d->jenis_dokumen->value : (string) $d->jenis_dokumen)
-            ->unique()
-            ->toArray();
+            ->groupBy(fn ($d) => $d->jenis_dokumen instanceof \BackedEnum ? $d->jenis_dokumen->value : (string) $d->jenis_dokumen)
+            ->map->count();
 
         $checklist = [];
-        foreach (JenisDokumen::standar() as $jenis) {
-            $checklist[$jenis->value] = in_array($jenis->value, $existing, true);
+        foreach (JenisDokumen::cases() as $jenis) {
+            $count = (int) ($counts[$jenis->value] ?? 0);
+            $checklist[$jenis->value] = [
+                'label' => $jenis->label(),
+                'uploaded' => $count > 0,
+                'count' => $count,
+            ];
         }
 
         return $checklist;

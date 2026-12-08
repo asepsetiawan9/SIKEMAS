@@ -192,7 +192,7 @@ export default function BelanjaDetail({
                                 </button>
                             )}
 
-                            {belanja.status_dokumen !== 'lengkap' && belanja.status_verifikasi === 'draft' && (
+                            {!canAjukan && belanja.status_verifikasi === 'draft' && (
                                 <div className="text-[11px] text-amber-700 bg-amber-50 p-2 rounded border border-amber-200 flex items-start gap-1.5">
                                     <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                                     <span>Unggah minimal 1 bukti belanja (Nota/Kwitansi/Faktur) untuk dapat mengajukan verifikasi.</span>

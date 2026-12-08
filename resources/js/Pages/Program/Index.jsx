@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Modal from '@/Components/Modal';
 import InputLabel from '@/Components/InputLabel';
@@ -23,6 +23,10 @@ import {
 } from 'lucide-react';
 
 export default function ProgramIndex({ tree = [], filters = {}, availableYears = [] }) {
+    const { auth } = usePage().props;
+    const permissions = auth?.user?.permissions || auth?.permissions || [];
+    const canCreate = permissions.includes('program.create');
+    const canEdit = permissions.includes('program.edit');
     const [selectedTahun, setSelectedTahun] = useState(filters.tahun || new Date().getFullYear());
     const [expandedPrograms, setExpandedPrograms] = useState({});
     const [expandedKegiatans, setExpandedKegiatans] = useState({});
@@ -212,13 +216,15 @@ export default function ProgramIndex({ tree = [], filters = {}, availableYears =
                             </select>
                         </div>
 
-                        <button
-                            onClick={openCreateProgram}
-                            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Tambah Program
-                        </button>
+                        {canCreate && (
+                            <button
+                                onClick={openCreateProgram}
+                                className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm"
+                            >
+                                <Plus className="w-4 h-4" />
+                                Tambah Program
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
@@ -232,13 +238,15 @@ export default function ProgramIndex({ tree = [], filters = {}, availableYears =
                         <p className="text-xs text-neutral-500 mt-1 mb-4">
                             Mulai dengan menambahkan Program induk untuk tahun anggaran ini.
                         </p>
-                        <button
-                            onClick={openCreateProgram}
-                            className="inline-flex items-center gap-1.5 bg-indigo-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-700"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Tambah Program Pertama
-                        </button>
+                        {canCreate && (
+                            <button
+                                onClick={openCreateProgram}
+                                className="inline-flex items-center gap-1.5 bg-indigo-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-700"
+                            >
+                                <Plus className="w-4 h-4" />
+                                Tambah Program Pertama
+                            </button>
+                        )}
                     </div>
                 ) : (
                     tree.map((program) => {
@@ -277,28 +285,34 @@ export default function ProgramIndex({ tree = [], filters = {}, availableYears =
                                         <span className="hidden sm:inline-flex text-xs text-neutral-500 bg-white px-2.5 py-1 rounded border border-neutral-200">
                                             {kegiatanList.length} Kegiatan
                                         </span>
-                                        <button
-                                            onClick={() => openCreateKegiatan(program)}
-                                            className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-md border border-indigo-200 transition-colors"
-                                            title="Tambah Kegiatan ke Program ini"
-                                        >
-                                            <Plus className="w-3.5 h-3.5" />
-                                            Kegiatan
-                                        </button>
-                                        <button
-                                            onClick={() => openEditProgram(program)}
-                                            className="text-neutral-400 hover:text-neutral-700 p-1"
-                                            title="Edit Program"
-                                        >
-                                            <Edit2 className="w-4 h-4" />
-                                        </button>
-                                        <button
-                                            onClick={() => setDeleteConfirm({ type: 'program', id: program.id, name: program.nama })}
-                                            className="text-neutral-400 hover:text-rose-600 p-1"
-                                            title="Hapus Program"
-                                        >
-                                            <Trash2 className="w-4 h-4" />
-                                        </button>
+                                        {canCreate && (
+                                            <button
+                                                onClick={() => openCreateKegiatan(program)}
+                                                className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-md border border-indigo-200 transition-colors"
+                                                title="Tambah Kegiatan ke Program ini"
+                                            >
+                                                <Plus className="w-3.5 h-3.5" />
+                                                Kegiatan
+                                            </button>
+                                        )}
+                                        {canEdit && (
+                                            <>
+                                                <button
+                                                    onClick={() => openEditProgram(program)}
+                                                    className="text-neutral-400 hover:text-neutral-700 p-1"
+                                                    title="Edit Program"
+                                                >
+                                                    <Edit2 className="w-4 h-4" />
+                                                </button>
+                                                <button
+                                                    onClick={() => setDeleteConfirm({ type: 'program', id: program.id, name: program.nama })}
+                                                    className="text-neutral-400 hover:text-rose-600 p-1"
+                                                    title="Hapus Program"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
 
@@ -308,12 +322,14 @@ export default function ProgramIndex({ tree = [], filters = {}, availableYears =
                                         {kegiatanList.length === 0 ? (
                                             <div className="py-4 text-xs text-neutral-400 italic flex items-center justify-between">
                                                 <span>Belum ada kegiatan pada program ini.</span>
-                                                <button
-                                                    onClick={() => openCreateKegiatan(program)}
-                                                    className="text-indigo-600 hover:underline inline-flex items-center gap-1"
-                                                >
-                                                    <Plus className="w-3.5 h-3.5" /> Tambah Kegiatan
-                                                </button>
+                                                {canCreate && (
+                                                    <button
+                                                        onClick={() => openCreateKegiatan(program)}
+                                                        className="text-indigo-600 hover:underline inline-flex items-center gap-1"
+                                                    >
+                                                        <Plus className="w-3.5 h-3.5" /> Tambah Kegiatan
+                                                    </button>
+                                                )}
                                             </div>
                                         ) : (
                                             kegiatanList.map((kegiatan) => {
@@ -346,26 +362,32 @@ export default function ProgramIndex({ tree = [], filters = {}, availableYears =
                                                                 <span className="hidden sm:inline-flex text-[11px] text-neutral-400">
                                                                     {subList.length} Sub Kegiatan
                                                                 </span>
-                                                                <button
-                                                                    onClick={() => openCreateSubKegiatan(kegiatan)}
-                                                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition-colors"
-                                                                    title="Tambah Sub Kegiatan"
-                                                                >
-                                                                    <Plus className="w-3 h-3" />
-                                                                    Sub
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => openEditKegiatan(kegiatan)}
-                                                                    className="text-neutral-400 hover:text-neutral-700 p-1"
-                                                                >
-                                                                    <Edit2 className="w-3.5 h-3.5" />
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => setDeleteConfirm({ type: 'kegiatan', id: kegiatan.id, name: kegiatan.nama })}
-                                                                    className="text-neutral-400 hover:text-rose-600 p-1"
-                                                                >
-                                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                                </button>
+                                                                {canCreate && (
+                                                                    <button
+                                                                        onClick={() => openCreateSubKegiatan(kegiatan)}
+                                                                        className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition-colors"
+                                                                        title="Tambah Sub Kegiatan"
+                                                                    >
+                                                                        <Plus className="w-3 h-3" />
+                                                                        Sub
+                                                                    </button>
+                                                                )}
+                                                                {canEdit && (
+                                                                    <>
+                                                                        <button
+                                                                            onClick={() => openEditKegiatan(kegiatan)}
+                                                                            className="text-neutral-400 hover:text-neutral-700 p-1"
+                                                                        >
+                                                                            <Edit2 className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                        <button
+                                                                            onClick={() => setDeleteConfirm({ type: 'kegiatan', id: kegiatan.id, name: kegiatan.nama })}
+                                                                            className="text-neutral-400 hover:text-rose-600 p-1"
+                                                                        >
+                                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                    </>
+                                                                )}
                                                             </div>
                                                         </div>
 
@@ -412,20 +434,22 @@ export default function ProgramIndex({ tree = [], filters = {}, availableYears =
                                                                                         </span>
                                                                                     )}
 
-                                                                                    <div className="flex items-center gap-1">
-                                                                                        <button
-                                                                                            onClick={() => openEditSubKegiatan(sub)}
-                                                                                            className="text-neutral-400 hover:text-neutral-700 p-0.5"
-                                                                                        >
-                                                                                            <Edit2 className="w-3 h-3" />
-                                                                                        </button>
-                                                                                        <button
-                                                                                            onClick={() => setDeleteConfirm({ type: 'sub_kegiatan', id: sub.id, name: sub.nama })}
-                                                                                            className="text-neutral-400 hover:text-rose-600 p-0.5"
-                                                                                        >
-                                                                                            <Trash2 className="w-3 h-3" />
-                                                                                        </button>
-                                                                                    </div>
+                                                                                    {canEdit && (
+                                                                                        <div className="flex items-center gap-1">
+                                                                                            <button
+                                                                                                onClick={() => openEditSubKegiatan(sub)}
+                                                                                                className="text-neutral-400 hover:text-neutral-700 p-0.5"
+                                                                                            >
+                                                                                                <Edit2 className="w-3 h-3" />
+                                                                                            </button>
+                                                                                            <button
+                                                                                                onClick={() => setDeleteConfirm({ type: 'sub_kegiatan', id: sub.id, name: sub.nama })}
+                                                                                                className="text-neutral-400 hover:text-rose-600 p-0.5"
+                                                                                            >
+                                                                                                <Trash2 className="w-3 h-3" />
+                                                                                            </button>
+                                                                                        </div>
+                                                                                    )}
                                                                                 </div>
                                                                             </div>
                                                                         );

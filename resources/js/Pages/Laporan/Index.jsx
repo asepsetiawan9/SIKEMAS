@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import StatusBadge from '@/Components/StatusBadge';
 import KondisiBadge from '@/Components/KondisiBadge';
@@ -25,6 +25,8 @@ import {
 
 export default function Index({
     reportData = {},
+    programOptions = [],
+    statusVerifikasiOptions = [],
     kegiatanOptions = [],
     seksiOptions = [],
 }) {
@@ -38,6 +40,8 @@ export default function Index({
         jenis_laporan: activeJenis,
         tanggal_mulai: filters.tanggal_mulai || '',
         tanggal_selesai: filters.tanggal_selesai || '',
+        program_id: filters.program_id || '',
+        status_verifikasi: filters.status_verifikasi || '',
         kegiatan_id: filters.kegiatan_id || '',
         seksi: filters.seksi || '',
         kondisi: filters.kondisi || '',
@@ -61,6 +65,8 @@ export default function Index({
             jenis_laporan: activeJenis,
             tanggal_mulai: '',
             tanggal_selesai: '',
+            program_id: '',
+            status_verifikasi: '',
             kegiatan_id: '',
             seksi: '',
             kondisi: '',
@@ -89,6 +95,11 @@ export default function Index({
     const keuanganSummary = keuangan.summary || {};
     const kegiatanList = keuangan.kegiatanList || [];
     const spjList = keuangan.spjList || [];
+
+    const belanja = reportData.belanja || {};
+    const belanjaSummary = belanja.summary || {};
+    const rekapSubKegiatan = belanja.rekapSubKegiatan || [];
+    const belanjaList = belanja.belanjaList || [];
 
     const aset = reportData.aset || {};
     const asetSummary = aset.summary || {};
@@ -203,15 +214,15 @@ export default function Index({
                             <>
                                 <div>
                                     <label className="block text-[11px] font-semibold text-neutral-600 mb-1">
-                                        Pilih Kegiatan
+                                        Program (RAP)
                                     </label>
                                     <select
-                                        value={formFilters.kegiatan_id}
-                                        onChange={(e) => setFormFilters({ ...formFilters, kegiatan_id: e.target.value })}
+                                        value={formFilters.program_id}
+                                        onChange={(e) => setFormFilters({ ...formFilters, program_id: e.target.value })}
                                         className="w-full text-xs rounded-btn border-neutral-300 focus:border-primary focus:ring-primary shadow-sm"
                                     >
-                                        <option value="">Semua Kegiatan</option>
-                                        {kegiatanOptions.map((opt) => (
+                                        <option value="">Semua Program</option>
+                                        {programOptions.map((opt) => (
                                             <option key={opt.id} value={opt.id}>
                                                 {opt.nama}
                                             </option>
@@ -221,15 +232,15 @@ export default function Index({
 
                                 <div>
                                     <label className="block text-[11px] font-semibold text-neutral-600 mb-1">
-                                        Pilih Seksi Pengampu
+                                        Status Verifikasi Belanja
                                     </label>
                                     <select
-                                        value={formFilters.seksi}
-                                        onChange={(e) => setFormFilters({ ...formFilters, seksi: e.target.value })}
+                                        value={formFilters.status_verifikasi}
+                                        onChange={(e) => setFormFilters({ ...formFilters, status_verifikasi: e.target.value })}
                                         className="w-full text-xs rounded-btn border-neutral-300 focus:border-primary focus:ring-primary shadow-sm"
                                     >
-                                        <option value="">Semua Seksi</option>
-                                        {seksiOptions.map((opt) => (
+                                        <option value="">Semua Status</option>
+                                        {statusVerifikasiOptions.map((opt) => (
                                             <option key={opt.value} value={opt.value}>
                                                 {opt.label}
                                             </option>
@@ -297,7 +308,173 @@ export default function Index({
                 {/* Report Content: Keuangan */}
                 {activeJenis === 'keuangan' && (
                     <div className="space-y-6">
-                        {/* Summary Metrics */}
+                        {/* V2 Summary Metrics: Belanja & Bukti Digital */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div className="bg-surface rounded-card p-4 border border-neutral-200/80 shadow-sm flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                    <Layers className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <p className="text-[11px] text-neutral-500">Total Transaksi Belanja</p>
+                                    <h4 className="text-base font-bold text-neutral-900">
+                                        {belanjaSummary.total_belanja || 0} Item
+                                    </h4>
+                                </div>
+                            </div>
+
+                            <div className="bg-surface rounded-card p-4 border border-neutral-200/80 shadow-sm flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                    <Wallet className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <p className="text-[11px] text-neutral-500">Total Nilai Belanja</p>
+                                    <h4 className="text-base font-bold text-neutral-900">
+                                        {formatRupiah(belanjaSummary.total_nominal || 0)}
+                                    </h4>
+                                </div>
+                            </div>
+
+                            <div className="bg-surface rounded-card p-4 border border-neutral-200/80 shadow-sm flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                    <ArrowUpRight className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <p className="text-[11px] text-neutral-500">Disetujui Camat</p>
+                                    <h4 className="text-base font-bold text-emerald-700">
+                                        {formatRupiah(belanjaSummary.nominal_disetujui || 0)}
+                                    </h4>
+                                    <span className="text-[10px] text-emerald-600 font-semibold">
+                                        {belanjaSummary.disetujui_count || 0} transaksi sah
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="bg-surface rounded-card p-4 border border-neutral-200/80 shadow-sm flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                    <FileText className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <p className="text-[11px] text-neutral-500">Menunggu / Draft</p>
+                                    <h4 className="text-base font-bold text-amber-700">
+                                        {(belanjaSummary.menunggu_verifikasi || 0) + (belanjaSummary.draft_atau_revisi || 0)} Item
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* V2 Rekapitulasi per Sub Kegiatan */}
+                        <div className="bg-surface rounded-card p-6 border border-neutral-200/80 shadow-sm space-y-4">
+                            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                                <h3 className="font-bold text-neutral-900 text-sm">
+                                    Rekapitulasi Belanja per Sub Kegiatan (Hierarki RAP)
+                                </h3>
+                                <span className="text-xs text-neutral-500">
+                                    Total {rekapSubKegiatan.length} Sub Kegiatan
+                                </span>
+                            </div>
+
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                    <thead>
+                                        <tr className="border-b border-neutral-200 text-neutral-500 bg-neutral-50/50">
+                                            <th className="py-2.5 px-3 font-semibold">No</th>
+                                            <th className="py-2.5 px-3 font-semibold">Kode</th>
+                                            <th className="py-2.5 px-3 font-semibold">Program / Kegiatan / Sub Kegiatan</th>
+                                            <th className="py-2.5 px-3 font-semibold text-center">Jml Belanja</th>
+                                            <th className="py-2.5 px-3 font-semibold text-right">Total Nilai</th>
+                                            <th className="py-2.5 px-3 font-semibold text-right">Disetujui Camat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-neutral-100">
+                                        {rekapSubKegiatan.length === 0 ? (
+                                            <tr>
+                                                <td colSpan="6" className="py-6 text-center text-neutral-400">
+                                                    Belum ada data belanja untuk filter ini.
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            rekapSubKegiatan.map((rekap, idx) => (
+                                                <tr key={rekap.sub_kegiatan_id || idx} className="hover:bg-neutral-50/60">
+                                                    <td className="py-3 px-3 text-neutral-500">{idx + 1}</td>
+                                                    <td className="py-3 px-3 font-mono text-neutral-600">{rekap.kode_sub}</td>
+                                                    <td className="py-3 px-3">
+                                                        <div className="font-semibold text-neutral-900">{rekap.nama_sub}</div>
+                                                        <div className="text-[10px] text-neutral-400">
+                                                            {rekap.nama_program} &rarr; {rekap.nama_kegiatan}
+                                                        </div>
+                                                    </td>
+                                                    <td className="py-3 px-3 text-center font-medium text-neutral-700">{rekap.jumlah_belanja}</td>
+                                                    <td className="py-3 px-3 text-right font-bold text-neutral-900">{formatRupiah(rekap.total_nominal)}</td>
+                                                    <td className="py-3 px-3 text-right font-bold text-emerald-700">{formatRupiah(rekap.nominal_disetujui)}</td>
+                                                </tr>
+                                            ))
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {/* V2 Rincian Transaksi Belanja */}
+                        <div className="bg-surface rounded-card p-6 border border-neutral-200/80 shadow-sm space-y-4">
+                            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                                <h3 className="font-bold text-neutral-900 text-sm">
+                                    Rincian Transaksi Belanja &amp; Bukti Digital
+                                </h3>
+                                <span className="text-xs text-neutral-500">
+                                    Total {belanjaList.length} Transaksi
+                                </span>
+                            </div>
+
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                    <thead>
+                                        <tr className="border-b border-neutral-200 text-neutral-500 bg-neutral-50/50">
+                                            <th className="py-2.5 px-3 font-semibold">No</th>
+                                            <th className="py-2.5 px-3 font-semibold">Tanggal</th>
+                                            <th className="py-2.5 px-3 font-semibold">Uraian &amp; Sub Kegiatan</th>
+                                            <th className="py-2.5 px-3 font-semibold">Jenis</th>
+                                            <th className="py-2.5 px-3 font-semibold">Penerima</th>
+                                            <th className="py-2.5 px-3 font-semibold text-right">Nominal</th>
+                                            <th className="py-2.5 px-3 font-semibold text-center">Bukti</th>
+                                            <th className="py-2.5 px-3 font-semibold text-center">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-neutral-100">
+                                        {belanjaList.length === 0 ? (
+                                            <tr>
+                                                <td colSpan="8" className="py-6 text-center text-neutral-400">
+                                                    Belum ada rincian transaksi belanja pada periode ini.
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            belanjaList.map((item, idx) => (
+                                                <tr key={item.id} className="hover:bg-neutral-50/60">
+                                                    <td className="py-3 px-3 text-neutral-500">{idx + 1}</td>
+                                                    <td className="py-3 px-3 text-neutral-600 whitespace-nowrap">{formatDate(item.tanggal_belanja)}</td>
+                                                    <td className="py-3 px-3">
+                                                        <Link href={`/belanja/${item.id}`} className="font-semibold text-indigo-700 hover:underline">
+                                                            {item.uraian}
+                                                        </Link>
+                                                        <div className="text-[10px] text-neutral-400">{item.sub_kegiatan?.nama || '-'}</div>
+                                                    </td>
+                                                    <td className="py-3 px-3 uppercase text-neutral-600">{item.jenis_belanja}</td>
+                                                    <td className="py-3 px-3 text-neutral-600">{item.penerima || '-'}</td>
+                                                    <td className="py-3 px-3 text-right font-bold text-neutral-900">{formatRupiah(item.nominal)}</td>
+                                                    <td className="py-3 px-3 text-center">
+                                                        <StatusBadge status={item.status_dokumen} />
+                                                    </td>
+                                                    <td className="py-3 px-3 text-center">
+                                                        <StatusBadge status={item.status_verifikasi} />
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {/* V1 Summary Metrics (Arsip Kegiatan & SPJ Lama) */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div className="bg-surface rounded-card p-4 border border-neutral-200/80 shadow-sm flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">

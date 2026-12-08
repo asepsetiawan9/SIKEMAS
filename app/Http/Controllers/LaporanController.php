@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\SeksiType;
+use App\Enums\StatusVerifikasi;
 use App\Models\Kegiatan;
+use App\Models\Program;
 use App\Services\LaporanService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -31,6 +33,8 @@ class LaporanController extends Controller
             'tanggal_mulai',
             'tanggal_selesai',
             'kegiatan_id',
+            'program_id',
+            'status_verifikasi',
             'seksi',
             'kondisi',
             'lokasi',
@@ -38,6 +42,20 @@ class LaporanController extends Controller
         ]);
 
         $reportData = $this->laporanService->getLaporanData($filters);
+
+        $programOptions = Program::select('id', 'kode', 'nama', 'tahun_anggaran')
+            ->orderByDesc('tahun_anggaran')
+            ->orderBy('kode')
+            ->get()
+            ->map(fn ($p) => [
+                'id' => $p->id,
+                'nama' => trim(($p->kode ? "[{$p->kode}] " : '') . "{$p->nama} ({$p->tahun_anggaran})"),
+            ]);
+
+        $statusVerifikasiOptions = array_map(fn ($case) => [
+            'value' => $case->value,
+            'label' => $case->label(),
+        ], StatusVerifikasi::cases());
 
         $kegiatanOptions = Kegiatan::select('id', 'nama', 'kode_rekening')
             ->orderBy('nama')
@@ -51,6 +69,8 @@ class LaporanController extends Controller
 
         return Inertia::render('Laporan/Index', [
             'reportData' => $reportData,
+            'programOptions' => $programOptions,
+            'statusVerifikasiOptions' => $statusVerifikasiOptions,
             'kegiatanOptions' => $kegiatanOptions,
             'seksiOptions' => $seksiOptions,
         ]);

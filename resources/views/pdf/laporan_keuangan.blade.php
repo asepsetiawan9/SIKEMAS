@@ -124,6 +124,115 @@
         <p>Tahun Anggaran {{ $activeYear }} | Periode: {{ $periodeText }}</p>
     </div>
 
+    @php
+        $hasBelanja = isset($belanjaList) && count($belanjaList) > 0;
+        $hasV1 = count($kegiatanList) > 0 || count($spjList) > 0;
+    @endphp
+
+    @if($hasBelanja)
+        <table class="summary-boxes">
+            <tr>
+                <td>
+                    <div class="summary-label">Total Transaksi Belanja</div>
+                    <div class="summary-val">{{ $belanjaSummary['total_belanja'] ?? 0 }} Item</div>
+                </td>
+                <td>
+                    <div class="summary-label">Total Nilai Belanja</div>
+                    <div class="summary-val">Rp {{ number_format((float) ($belanjaSummary['total_nominal'] ?? 0), 2, ',', '.') }}</div>
+                </td>
+                <td>
+                    <div class="summary-label">Disetujui Camat</div>
+                    <div class="summary-val" style="color: #16a34a;">
+                        Rp {{ number_format((float) ($belanjaSummary['nominal_disetujui'] ?? 0), 2, ',', '.') }}
+                        ({{ $belanjaSummary['disetujui_count'] ?? 0 }})
+                    </div>
+                </td>
+                <td>
+                    <div class="summary-label">Menunggu / Draft</div>
+                    <div class="summary-val" style="color: #d97706;">
+                        {{ ($belanjaSummary['menunggu_verifikasi'] ?? 0) + ($belanjaSummary['draft_atau_revisi'] ?? 0) }} Item
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div style="font-weight: bold; font-size: 10px; margin-bottom: 5px; text-transform: uppercase;">
+            Rekapitulasi Belanja per Sub Kegiatan (Hierarki RAP)
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 25px;">No</th>
+                    <th style="width: 85px;">Kode Sub Keg.</th>
+                    <th>Program / Kegiatan / Sub Kegiatan</th>
+                    <th style="width: 65px;">Jml Belanja</th>
+                    <th style="width: 100px;">Total Nilai (Rp)</th>
+                    <th style="width: 100px;">Disetujui Camat (Rp)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($rekapSubKegiatan ?? [] as $idx => $rekap)
+                    <tr>
+                        <td class="text-center">{{ $idx + 1 }}</td>
+                        <td class="text-center" style="font-family: monospace;">{{ $rekap['kode_sub'] }}</td>
+                        <td>
+                            <strong>{{ $rekap['nama_sub'] }}</strong><br>
+                            <span style="color: #64748b; font-size: 8px;">{{ $rekap['nama_program'] }} &rarr; {{ $rekap['nama_kegiatan'] }}</span>
+                        </td>
+                        <td class="text-center">{{ $rekap['jumlah_belanja'] }}</td>
+                        <td class="text-right font-bold">{{ number_format((float) $rekap['total_nominal'], 2, ',', '.') }}</td>
+                        <td class="text-right" style="color: #16a34a; font-weight: 600;">{{ number_format((float) $rekap['nominal_disetujui'], 2, ',', '.') }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        <div style="font-weight: bold; font-size: 10px; margin-top: 10px; margin-bottom: 5px; text-transform: uppercase;">
+            Rincian Transaksi Belanja &amp; Bukti Digital
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 25px;">No</th>
+                    <th style="width: 65px;">Tanggal</th>
+                    <th>Sub Kegiatan &amp; Uraian Belanja</th>
+                    <th style="width: 55px;">Jenis</th>
+                    <th style="width: 90px;">Penerima</th>
+                    <th style="width: 45px;">Bukti</th>
+                    <th style="width: 85px;">Nominal (Rp)</th>
+                    <th style="width: 85px;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($belanjaList as $idx => $item)
+                    @php
+                        $statusVerif = $item->status_verifikasi instanceof \BackedEnum ? $item->status_verifikasi->label() : (string) $item->status_verifikasi;
+                        $jenisStr = $item->jenis_belanja instanceof \BackedEnum ? $item->jenis_belanja->value : (string) $item->jenis_belanja;
+                    @endphp
+                    <tr>
+                        <td class="text-center">{{ $idx + 1 }}</td>
+                        <td class="text-center">{{ $item->tanggal_belanja ? $item->tanggal_belanja->format('d/m/Y') : '-' }}</td>
+                        <td>
+                            <strong>{{ $item->uraian }}</strong><br>
+                            <span style="color: #64748b; font-size: 8px;">{{ $item->subKegiatan?->nama ?? '-' }}</span>
+                        </td>
+                        <td class="text-center" style="text-transform: uppercase;">{{ $jenisStr }}</td>
+                        <td>{{ $item->penerima ?? '-' }}</td>
+                        <td class="text-center">{{ $item->dokumen_bukti_count ?? $item->dokumenBukti->count() }} file</td>
+                        <td class="text-right font-bold">{{ number_format((float) $item->total_nilai, 2, ',', '.') }}</td>
+                        <td class="text-center">{{ $statusVerif }}</td>
+                    </tr>
+                @endforeach
+                <tr style="background-color: #f1f5f9; font-weight: bold;">
+                    <td colspan="6" class="text-center">TOTAL BELANJA</td>
+                    <td class="text-right">Rp {{ number_format((float) ($belanjaSummary['total_nominal'] ?? 0), 2, ',', '.') }}</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+    @endif
+
+    @if($hasV1 || !$hasBelanja)
     <table class="summary-boxes">
         <tr>
             <td>
@@ -148,7 +257,7 @@
     </table>
 
     <div style="font-weight: bold; font-size: 10px; margin-bottom: 5px; text-transform: uppercase;">
-        I. Rekapitulasi Realisasi per Kegiatan Anggaran
+        {{ $hasBelanja ? 'Rekapitulasi Realisasi per Kegiatan Anggaran (Arsip)' : 'I. Rekapitulasi Realisasi per Kegiatan Anggaran' }}
     </div>
     <table class="data-table">
         <thead>
@@ -189,6 +298,7 @@
             </tr>
         </tbody>
     </table>
+    @endif
 
     @if(count($spjList) > 0)
         <div style="font-weight: bold; font-size: 10px; margin-top: 10px; margin-bottom: 5px; text-transform: uppercase;">

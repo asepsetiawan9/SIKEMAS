@@ -7,9 +7,11 @@ namespace App\Services;
 use App\Enums\KondisiAset;
 use App\Enums\SeksiType;
 use App\Enums\SpjStatus;
+use App\Enums\StatusVerifikasi;
 use App\Exports\LaporanKeuanganExport;
 use App\Exports\RekapAsetExport;
 use App\Models\Aset;
+use App\Models\Belanja;
 use App\Models\Kegiatan;
 use App\Models\Pengaturan;
 use App\Models\Spj;
@@ -127,6 +129,85 @@ class LaporanService
             'total_spj' => $spjList->count(),
         ];
 
+        // 1b. Data Belanja & RAP (V2)
+        $programId = !empty($filters['program_id']) ? (int) $filters['program_id'] : null;
+        $statusVerifikasi = !empty($filters['status_verifikasi']) ? (string) $filters['status_verifikasi'] : null;
+
+        $belanjaQuery = Belanja::with([
+            'subKegiatan.kegiatanRap.program',
+            'creator',
+            'dokumenBukti',
+        ])->withCount('dokumenBukti');
+
+        if (!empty($filters['tahun_anggaran'])) {
+            $tahunFilter = (int) $filters['tahun_anggaran'];
+            $belanjaQuery->whereHas('subKegiatan.kegiatanRap.program', function ($q) use ($tahunFilter) {
+                $q->where('tahun_anggaran', $tahunFilter);
+            });
+        }
+
+        if ($programId) {
+            $belanjaQuery->whereHas('subKegiatan.kegiatanRap', function ($q) use ($programId) {
+                $q->where('program_id', $programId);
+            });
+        }
+
+        if ($statusVerifikasi) {
+            $belanjaQuery->where('status_verifikasi', $statusVerifikasi);
+        }
+
+        if ($tanggalMulai) {
+            $belanjaQuery->whereDate('tanggal_belanja', '>=', $tanggalMulai);
+        }
+
+        if ($tanggalSelesai) {
+            $belanjaQuery->whereDate('tanggal_belanja', '<=', $tanggalSelesai);
+        }
+
+        $belanjaList = $belanjaQuery
+            ->orderByDesc('tanggal_belanja')
+            ->orderByDesc('id')
+            ->get();
+
+        $belanjaSummary = [
+            'total_belanja' => $belanjaList->count(),
+            'total_nominal' => (float) $belanjaList->sum('total_nilai'),
+            'nominal_disetujui' => (float) $belanjaList->where('status_verifikasi', StatusVerifikasi::DISETUJUI_CAMAT)->sum('total_nilai'),
+            'disetujui_count' => $belanjaList->where('status_verifikasi', StatusVerifikasi::DISETUJUI_CAMAT)->count(),
+            'menunggu_verifikasi' => $belanjaList->whereIn('status_verifikasi', [
+                StatusVerifikasi::DIAJUKAN,
+                StatusVerifikasi::DIVERIFIKASI_SEKMAT,
+            ])->count(),
+            'draft_atau_revisi' => $belanjaList->whereIn('status_verifikasi', [
+                StatusVerifikasi::DRAFT,
+                StatusVerifikasi::DIKEMBALIKAN_SEKMAT,
+                StatusVerifikasi::DIKEMBALIKAN_CAMAT,
+            ])->count(),
+        ];
+
+        $rekapSubKegiatan = $belanjaList
+            ->groupBy('sub_kegiatan_id')
+            ->map(function ($items) {
+                $first = $items->first();
+                $sub = $first?->subKegiatan;
+                $keg = $sub?->kegiatanRap;
+                $prog = $keg?->program;
+
+                return [
+                    'sub_kegiatan_id' => $first?->sub_kegiatan_id,
+                    'kode_sub' => $sub?->kode ?? '-',
+                    'nama_sub' => $sub?->nama ?? '-',
+                    'nama_kegiatan' => $keg?->nama ?? '-',
+                    'nama_program' => $prog?->nama ?? '-',
+                    'tahun_anggaran' => $prog?->tahun_anggaran ?? '-',
+                    'jumlah_belanja' => $items->count(),
+                    'total_nominal' => (float) $items->sum('total_nilai'),
+                    'nominal_disetujui' => (float) $items->where('status_verifikasi', StatusVerifikasi::DISETUJUI_CAMAT)->sum('total_nilai'),
+                ];
+            })
+            ->values()
+            ->all();
+
         // 2. Data Aset BMD
         $asetQuery = Aset::with(['penanggungJawab']);
 
@@ -158,6 +239,8 @@ class LaporanService
                 'tanggal_mulai' => $tanggalMulai,
                 'tanggal_selesai' => $tanggalSelesai,
                 'kegiatan_id' => $kegiatanId,
+                'program_id' => $programId,
+                'status_verifikasi' => $statusVerifikasi,
                 'seksi' => $seksi,
                 'tahun_anggaran' => $activeYear,
                 'kondisi' => $filters['kondisi'] ?? null,
@@ -170,6 +253,11 @@ class LaporanService
                 'summary' => $keuanganSummary,
                 'kegiatanList' => $kegiatanList,
                 'spjList' => $spjList,
+            ],
+            'belanja' => [
+                'summary' => $belanjaSummary,
+                'rekapSubKegiatan' => $rekapSubKegiatan,
+                'belanjaList' => $belanjaList,
             ],
             'aset' => [
                 'summary' => $asetSummary,
@@ -199,6 +287,9 @@ class LaporanService
                 'kegiatanList' => $data['keuangan']['kegiatanList'],
                 'spjList' => $data['keuangan']['spjList'],
                 'summary' => $data['keuangan']['summary'],
+                'belanjaList' => $data['belanja']['belanjaList'],
+                'rekapSubKegiatan' => $data['belanja']['rekapSubKegiatan'],
+                'belanjaSummary' => $data['belanja']['summary'],
                 'settings' => $data['settings'],
                 'activeYear' => $data['activeYear'],
                 'periodeText' => $data['periodeText'],
@@ -233,6 +324,9 @@ class LaporanService
             'kegiatanList' => $data['keuangan']['kegiatanList'],
             'spjList' => $data['keuangan']['spjList'],
             'summary' => $data['keuangan']['summary'],
+            'belanjaList' => $data['belanja']['belanjaList'],
+            'rekapSubKegiatan' => $data['belanja']['rekapSubKegiatan'],
+            'belanjaSummary' => $data['belanja']['summary'],
             'settings' => $data['settings'],
             'activeYear' => $data['activeYear'],
             'periodeText' => $data['periodeText'],

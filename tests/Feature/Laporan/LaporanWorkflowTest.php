@@ -165,4 +165,49 @@ class LaporanWorkflowTest extends TestCase
 
         $response->assertForbidden();
     }
+
+    public function test_v2_belanja_data_appears_in_laporan_rekap_and_pdf_export(): void
+    {
+        $program = \App\Models\Program::create([
+            'kode' => '7.01.99',
+            'nama' => 'Program Laporan Uji',
+            'tahun_anggaran' => 2026,
+            'created_by' => $this->stafKeuangan->id,
+        ]);
+        $kegiatanRap = \App\Models\KegiatanRap::create([
+            'program_id' => $program->id,
+            'kode' => '7.01.99.2.01',
+            'nama' => 'Kegiatan Laporan Uji',
+        ]);
+        $sub = \App\Models\SubKegiatan::create([
+            'kegiatan_rap_id' => $kegiatanRap->id,
+            'kode' => '7.01.99.2.01.0001',
+            'nama' => 'Sub Kegiatan Laporan Uji',
+        ]);
+        \App\Models\Belanja::create([
+            'sub_kegiatan_id' => $sub->id,
+            'jenis_belanja' => \App\Enums\JenisBelanja::ATK->value,
+            'uraian' => 'Belanja ATK Laporan Uji',
+            'harga_satuan' => 150000,
+            'volume' => 1,
+            'satuan' => 'paket',
+            'total_nilai' => 150000,
+            'tanggal_belanja' => '2026-10-01',
+            'created_by' => $this->stafKeuangan->id,
+        ]);
+
+        $response = $this->actingAs($this->sekmat)->get('/laporan');
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Laporan/Index')
+            ->has('reportData.belanja.belanjaList', 1)
+            ->has('reportData.belanja.rekapSubKegiatan', 1)
+            ->where('reportData.belanja.summary.total_belanja', 1)
+            ->where('reportData.belanja.summary.total_nominal', 150000)
+        );
+
+        $pdfResponse = $this->actingAs($this->sekmat)->get('/laporan/export/pdf?jenis_laporan=keuangan');
+        $pdfResponse->assertOk();
+        $this->assertEquals('application/pdf', $pdfResponse->headers->get('Content-Type'));
+    }
 }

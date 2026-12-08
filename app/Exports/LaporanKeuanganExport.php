@@ -116,6 +116,38 @@ class LaporanKeuanganExport implements FromArray, WithHeadings, ShouldAutoSize, 
             }
         }
 
+        // V2 Belanja & Bukti Digital section
+        $belanjaList = $this->data['belanjaList'] ?? [];
+        if (!empty($belanjaList)) {
+            $rows[] = [];
+            $rows[] = ['RINCIAN TRANSAKSI BELANJA & BUKTI DIGITAL (SIMPEL KAN v2):'];
+            $rows[] = [
+                'No',
+                'Tanggal',
+                'Sub Kegiatan',
+                'Uraian Belanja',
+                'Jenis',
+                'Penerima',
+                'Nominal (Rp)',
+                'Status Verifikasi',
+            ];
+
+            foreach ($belanjaList as $idx => $item) {
+                $statusStr = $item->status_verifikasi instanceof \BackedEnum ? $item->status_verifikasi->label() : (string) $item->status_verifikasi;
+                $jenisStr = $item->jenis_belanja instanceof \BackedEnum ? $item->jenis_belanja->value : (string) $item->jenis_belanja;
+                $rows[] = [
+                    $idx + 1,
+                    $item->tanggal_belanja ? $item->tanggal_belanja->format('d/m/Y') : '-',
+                    $item->subKegiatan?->nama ?? '-',
+                    $item->uraian,
+                    strtoupper($jenisStr),
+                    $item->penerima ?? '-',
+                    (float) $item->total_nilai,
+                    $statusStr,
+                ];
+            }
+        }
+
         return $rows;
     }
 

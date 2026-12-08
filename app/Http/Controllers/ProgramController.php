@@ -51,12 +51,13 @@ class ProgramController extends Controller
     {
         Gate::authorize('create', Program::class);
 
-        $this->programService->createProgram(
+        $program = $this->programService->createProgram(
             $request->validated(),
             $request->user()?->id
         );
 
-        return redirect()->back()->with('success', 'Program berhasil ditambahkan.');
+        return redirect()->route('program.index', ['tahun' => $program->tahun_anggaran])
+            ->with('success', 'Program berhasil ditambahkan.');
     }
 
     public function updateProgram(StoreProgramRequest $request, int $id): RedirectResponse

@@ -46,7 +46,7 @@ class BelanjaController extends Controller
         ];
 
         $belanjaList = $this->belanjaRepository->getFilteredList($filters, 15);
-        $programTree = $this->programService->getDropdownOptions((int) date('Y'));
+        $programTree = $this->programService->getDropdownOptions();
 
         return Inertia::render('Belanja/Index', [
             'belanjaList' => $belanjaList,
@@ -62,7 +62,7 @@ class BelanjaController extends Controller
     {
         Gate::authorize('create', Belanja::class);
 
-        $programTree = $this->programService->getDropdownOptions((int) date('Y'));
+        $programTree = $this->programService->getDropdownOptions();
 
         return Inertia::render('Belanja/Create', [
             'programTree' => $programTree,
@@ -108,7 +108,7 @@ class BelanjaController extends Controller
         $belanja = Belanja::with('subKegiatan.kegiatanRap.program')->findOrFail($id);
         Gate::authorize('update', $belanja);
 
-        $programTree = $this->programService->getDropdownOptions((int) date('Y'));
+        $programTree = $this->programService->getDropdownOptions();
 
         return Inertia::render('Belanja/Edit', [
             'belanja' => $belanja,

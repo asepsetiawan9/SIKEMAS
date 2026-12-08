@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Modal from '@/Components/Modal';
@@ -28,6 +28,12 @@ export default function ProgramIndex({ tree = [], filters = {}, availableYears =
     const canCreate = permissions.includes('program.create');
     const canEdit = permissions.includes('program.edit');
     const [selectedTahun, setSelectedTahun] = useState(filters.tahun || new Date().getFullYear());
+
+    useEffect(() => {
+        if (filters.tahun) {
+            setSelectedTahun(filters.tahun);
+        }
+    }, [filters.tahun]);
     const [expandedPrograms, setExpandedPrograms] = useState({});
     const [expandedKegiatans, setExpandedKegiatans] = useState({});
 

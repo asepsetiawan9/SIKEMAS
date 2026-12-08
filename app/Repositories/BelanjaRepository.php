@@ -194,6 +194,8 @@ class BelanjaRepository
             $query->where(function (Builder $q) use ($search) {
                 $q->where('uraian', 'like', "%{$search}%")
                   ->orWhere('spesifikasi', 'like', "%{$search}%")
+                  ->orWhere('penerima', 'like', "%{$search}%")
+                  ->orWhere('nomor_bukti_manual', 'like', "%{$search}%")
                   ->orWhereHas('dokumenBukti', function (Builder $dq) use ($search) {
                       $dq->where('nomor_dokumen', 'like', "%{$search}%")
                          ->orWhere('nama_dokumen', 'like', "%{$search}%");

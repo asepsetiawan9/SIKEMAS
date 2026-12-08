@@ -40,19 +40,24 @@ class ProgramService
      *
      * @return array<int, array<string, mixed>>
      */
-    public function getHierarchyTree(?int $tahun = null): array
+    public function getHierarchyTree(?int $tahun = null, bool $allYears = false): array
     {
-        $tahun = $tahun ?: (int) date('Y');
-        $programs = Program::with([
+        $query = Program::with([
             'kegiatanRap' => fn ($q) => $q->orderBy('kode'),
             'kegiatanRap.subKegiatan' => fn ($q) => $q
                 ->withCount('belanja')
                 ->withSum('belanja', 'total_nilai')
                 ->orderBy('kode'),
-        ])
-            ->where('tahun_anggaran', $tahun)
-            ->orderBy('kode')
-            ->get();
+        ]);
+
+        if (! $allYears) {
+            $tahun = $tahun ?: (int) date('Y');
+            $query->where('tahun_anggaran', $tahun);
+        } else {
+            $query->orderByDesc('tahun_anggaran');
+        }
+
+        $programs = $query->orderBy('kode')->get();
 
         return $programs->map(function (Program $p) {
             $kegiatanMapped = $p->kegiatanRap->map(function (KegiatanRap $k) {
@@ -95,7 +100,7 @@ class ProgramService
      */
     public function getDropdownOptions(?int $tahun = null): array
     {
-        return $this->getHierarchyTree($tahun);
+        return $this->getHierarchyTree($tahun, $tahun === null);
     }
 
     public function getWithHierarchy(int $id): ?Program
